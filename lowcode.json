@@ -1,0 +1,43 @@
+{
+  "tests": {
+    "T1": {
+      "observed": "Available [OK] Available: the room is free from 11:30 to 12:30.",
+      "result": "PASS"
+    },
+    "T2": {
+      "observed": "Unavailable [OVERLAP] Overlaps the existing booking 10:00–11:00.",
+      "result": "PASS"
+    },
+    "T3": {
+      "observed": "Unavailable [ROOM_BLOCKED] The room is blocked and cannot be booked.",
+      "result": "PASS"
+    },
+    "T4": {
+      "observed": "First run: Unavailable [INVALID_INPUT] (defect). After fix: Unavailable [INVALID_DURATION] Duration must be between 1 and 120 minutes.",
+      "result": "PASS"
+    },
+    "T5": {
+      "observed": "Unavailable [INVALID_DURATION] Duration must be between 1 and 120 minutes.",
+      "result": "PASS"
+    },
+    "T6": {
+      "observed": "Unavailable [PAST_START] Start time must be after the current time (09:00). (typed as 8:00)",
+      "result": "PASS"
+    },
+    "T7": {
+      "observed": "Available [OK] Available: the room is free from 11:00 to 12:00.",
+      "result": "PASS"
+    },
+    "T8": {
+      "observed": "Bookings: [{\"start\":600,\"end\":660}] unchanged after T1–T7",
+      "result": "PASS"
+    }
+  },
+  "minutes": "about 21 (15:17–15:38 by chat timestamps: build about 17, testing about 3, repair about 1)",
+  "debug": "1 defect, repaired in about 1 min: Appsmith returns DurationInput.text as the number 0 for a Number input, and `0 || ''` turned it into an empty string, so T4 showed INVALID_INPUT. Fixed by `??` instead of `||` in Rules.check.",
+  "defects": "0 unresolved (1 found and repaired: T4)",
+  "dast": "Typed <b>x</b> as start time: Unavailable [INVALID_INPUT]; the tags are shown as plain text, not rendered bold (screenshot lowcode-xss)",
+  "notes": "One platform-specific defect appeared: the Number input type hands the script a number instead of text, which the code-based version never sees.",
+  "incomplete": "Nothing simulated. The current time is a fixed 09:00 in both versions so the tests are repeatable; neither reads the real clock. Appsmith Git sync was not configured.",
+  "link": "https://app.appsmith.com/app/my-first-application/page1-6b0806ffa49dd5adce623c09"
+}

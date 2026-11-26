@@ -1,0 +1,3 @@
+start="<b>x</b>" -> INVALID_INPUT; injected elements in result: 0
+start="<img src=x onerror=alert(1)>" -> INVALID_INPUT; injected elements in result: 0
+start="\"; DROP TABLE bookings; --" -> INVALID_INPUT; injected elements in result: 0

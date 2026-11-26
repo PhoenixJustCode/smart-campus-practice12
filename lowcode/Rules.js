@@ -18,7 +18,7 @@ export default {
 
   check(startText, durationText, blocked) {
     const start = this.toMinutes(startText);
-    const durationString = String(durationText || '').trim();
+    const durationString = String(durationText ?? '').trim();
     const duration = /^-?\d+$/.test(durationString) ? Number(durationString) : null;
     if (start === null || duration === null) {
       return { available: false, reasonCode: 'INVALID_INPUT', message: 'Enter the start time as HH:MM and the duration as whole minutes.' };
