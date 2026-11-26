@@ -1,0 +1,72 @@
+<title>Smart Campus Checker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one narrow column, a room ticket on top, the request form, then the decision slip. */
+:root {
+  --bg: #f3f6f5; --surface: #ffffff; --fg: #17262a; --muted: #5c6f72; --line: #d5e0de;
+  --accent: #1f7a6d; --accent-fg: #ffffff; --ok: #1b7a3e; --ok-bg: #e9f6ee; --bad: #b3261e; --bad-bg: #fcecea;
+  --display: 'Space Grotesk', 'Segoe UI', sans-serif; --body: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #172327; --fg: #e3eeec; --muted: #93a8a6; --line: #2a3b3f;
+  --accent: #4fb8a6; --accent-fg: #06201c; --ok: #7ed39b; --ok-bg: #12301e; --bad: #f19a92; --bad-bg: #3a1714; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #172327; --fg: #e3eeec; --muted: #93a8a6; --line: #2a3b3f;
+  --accent: #4fb8a6; --accent-fg: #06201c; --ok: #7ed39b; --ok-bg: #12301e; --bad: #f19a92; --bad-bg: #3a1714; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+main { max-width: 34rem; margin: 0 auto; padding-block: 2rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 1.25rem; }
+h1 { font: 600 1.6rem/1.2 var(--display); margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: .25rem 0 0; }
+.ticket { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .75rem; }
+.ticket dt { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ticket dd { margin: .1rem 0 0; font: 500 1rem var(--mono); font-variant-numeric: tabular-nums; }
+form { display: grid; gap: 1rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 26rem) { .row { grid-template-columns: 1fr; } }
+label { display: grid; gap: .35rem; font-weight: 500; font-size: .9rem; }
+input[type="text"], input[type="number"] { font: 500 1rem var(--mono); padding: .6rem .7rem; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface); color: var(--fg); width: 100%; box-sizing: border-box; }
+.hint { font-weight: 400; color: var(--muted); font-size: .8rem; }
+.switch { display: flex; align-items: center; gap: .6rem; font-weight: 500; }
+.switch input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+button { font: 600 1rem var(--body); padding: .75rem 1rem; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.result { border-radius: 10px; padding: 1rem 1.1rem; display: grid; gap: .3rem; border: 1px solid; }
+.result[data-state="ok"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.result[data-state="bad"] { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.result h2 { margin: 0; font: 600 1.25rem var(--display); display: flex; flex-wrap: wrap; gap: .6rem; align-items: baseline; }
+.result code { font: 500 .8rem var(--mono); letter-spacing: .04em; }
+.result p { margin: 0; color: var(--fg); }
+.foot { color: var(--muted); font-size: .8rem; margin: 0; }
+</style>
+<main>
+  <header>
+    <h1>Smart Campus room checker</h1>
+    <p class="sub">Code-based solution for Practice #12. Fictional data; nothing is booked or saved.</p>
+  </header>
+  <dl class="ticket">
+    <div><dt>Room</dt><dd>A-101</dd></div>
+    <div><dt>Current time</dt><dd>09:00</dd></div>
+    <div><dt>Existing bookings</dt><dd id="bookings">10:00–11:00</dd></div>
+  </dl>
+  <form id="check-form" novalidate>
+    <div class="row">
+      <label for="start">Start time <span class="hint">HH:MM, after 09:00</span>
+        <input id="start" type="text" inputmode="numeric" value="11:30" autocomplete="off"></label>
+      <label for="duration">Duration <span class="hint">1 to 120 minutes</span>
+        <input id="duration" type="number" value="60" step="1"></label>
+    </div>
+    <label class="switch" for="blocked"><input id="blocked" type="checkbox"> Room blocked</label>
+    <button type="submit">Check availability</button>
+  </form>
+  <section id="result" class="result" role="status" aria-live="polite" hidden>
+    <h2><span id="result-title"></span><code id="result-code"></code></h2>
+    <p id="result-message"></p>
+  </section>
+  <p class="foot">Rules: start after now, 1–120 minutes, ends by 24:00, room not blocked, no overlap (touching is allowed).</p>
+</main>
+<script>/*BUNDLE*/</script>

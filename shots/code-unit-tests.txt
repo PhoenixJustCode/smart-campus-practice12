@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: T1 AC1-AC5: valid free interval 11:30 for 60 min -> Available
+ok 1 - T1 AC1-AC5: valid free interval 11:30 for 60 min -> Available
+  ---
+  duration_ms: 1.563037
+  type: 'test'
+  ...
+# Subtest: T2 AC3: 10:30 for 60 min overlaps 10:00-11:00 -> Unavailable
+ok 2 - T2 AC3: 10:30 for 60 min overlaps 10:00-11:00 -> Unavailable
+  ---
+  duration_ms: 0.183128
+  type: 'test'
+  ...
+# Subtest: T3 AC4: blocked room -> Unavailable
+ok 3 - T3 AC4: blocked room -> Unavailable
+  ---
+  duration_ms: 0.110124
+  type: 'test'
+  ...
+# Subtest: T4 AC2: duration 0 -> validation error
+ok 4 - T4 AC2: duration 0 -> validation error
+  ---
+  duration_ms: 0.158473
+  type: 'test'
+  ...
+# Subtest: T5 AC2: duration 121 -> validation error
+ok 5 - T5 AC2: duration 121 -> validation error
+  ---
+  duration_ms: 0.142529
+  type: 'test'
+  ...
+# Subtest: T6 AC1: past start 08:00 -> validation error
+ok 6 - T6 AC1: past start 08:00 -> validation error
+  ---
+  duration_ms: 0.138015
+  type: 'test'
+  ...
+# Subtest: T7 AC3: adjacent 11:00 for 60 min (touches the end) -> Available
+ok 7 - T7 AC3: adjacent 11:00 for 60 min (touches the end) -> Available
+  ---
+  duration_ms: 0.088387
+  type: 'test'
+  ...
+# Subtest: T8 AC5: booking data unchanged after all checks
+ok 8 - T8 AC5: booking data unchanged after all checks
+  ---
+  duration_ms: 0.310148
+  type: 'test'
+  ...
+# Subtest: extra AC3: adjacent before, 09:30 for 30 min -> Available
+ok 9 - extra AC3: adjacent before, 09:30 for 30 min -> Available
+  ---
+  duration_ms: 0.399163
+  type: 'test'
+  ...
+# Subtest: extra AC2: exactly 120 minutes -> Available
+ok 10 - extra AC2: exactly 120 minutes -> Available
+  ---
+  duration_ms: 0.355198
+  type: 'test'
+  ...
+# Subtest: extra AC1: start exactly now 09:00 -> validation error
+ok 11 - extra AC1: start exactly now 09:00 -> validation error
+  ---
+  duration_ms: 0.128544
+  type: 'test'
+  ...
+# Subtest: extra AC6: malformed input -> understandable message
+ok 12 - extra AC6: malformed input -> understandable message
+  ---
+  duration_ms: 0.17594
+  type: 'test'
+  ...
+# Subtest: extra: ending after midnight -> Unavailable
+ok 13 - extra: ending after midnight -> Unavailable
+  ---
+  duration_ms: 0.085641
+  type: 'test'
+  ...
+# Subtest: extra AC2: negative duration -> validation error
+ok 14 - extra AC2: negative duration -> validation error
+  ---
+  duration_ms: 0.101709
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117.822416

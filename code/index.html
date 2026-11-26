@@ -1,0 +1,174 @@
+<title>Smart Campus Checker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one narrow column, a room ticket on top, the request form, then the decision slip. */
+:root {
+  --bg: #f3f6f5; --surface: #ffffff; --fg: #17262a; --muted: #5c6f72; --line: #d5e0de;
+  --accent: #1f7a6d; --accent-fg: #ffffff; --ok: #1b7a3e; --ok-bg: #e9f6ee; --bad: #b3261e; --bad-bg: #fcecea;
+  --display: 'Space Grotesk', 'Segoe UI', sans-serif; --body: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #172327; --fg: #e3eeec; --muted: #93a8a6; --line: #2a3b3f;
+  --accent: #4fb8a6; --accent-fg: #06201c; --ok: #7ed39b; --ok-bg: #12301e; --bad: #f19a92; --bad-bg: #3a1714; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #172327; --fg: #e3eeec; --muted: #93a8a6; --line: #2a3b3f;
+  --accent: #4fb8a6; --accent-fg: #06201c; --ok: #7ed39b; --ok-bg: #12301e; --bad: #f19a92; --bad-bg: #3a1714; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+main { max-width: 34rem; margin: 0 auto; padding-block: 2rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 1.25rem; }
+h1 { font: 600 1.6rem/1.2 var(--display); margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: .25rem 0 0; }
+.ticket { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .75rem; }
+.ticket dt { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ticket dd { margin: .1rem 0 0; font: 500 1rem var(--mono); font-variant-numeric: tabular-nums; }
+form { display: grid; gap: 1rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 26rem) { .row { grid-template-columns: 1fr; } }
+label { display: grid; gap: .35rem; font-weight: 500; font-size: .9rem; }
+input[type="text"], input[type="number"] { font: 500 1rem var(--mono); padding: .6rem .7rem; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface); color: var(--fg); width: 100%; box-sizing: border-box; }
+.hint { font-weight: 400; color: var(--muted); font-size: .8rem; }
+.switch { display: flex; align-items: center; gap: .6rem; font-weight: 500; }
+.switch input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+button { font: 600 1rem var(--body); padding: .75rem 1rem; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.result { border-radius: 10px; padding: 1rem 1.1rem; display: grid; gap: .3rem; border: 1px solid; }
+.result[data-state="ok"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.result[data-state="bad"] { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.result h2 { margin: 0; font: 600 1.25rem var(--display); display: flex; flex-wrap: wrap; gap: .6rem; align-items: baseline; }
+.result code { font: 500 .8rem var(--mono); letter-spacing: .04em; }
+.result p { margin: 0; color: var(--fg); }
+.foot { color: var(--muted); font-size: .8rem; margin: 0; }
+</style>
+<main>
+  <header>
+    <h1>Smart Campus room checker</h1>
+    <p class="sub">Code-based solution for Practice #12. Fictional data; nothing is booked or saved.</p>
+  </header>
+  <dl class="ticket">
+    <div><dt>Room</dt><dd>A-101</dd></div>
+    <div><dt>Current time</dt><dd>09:00</dd></div>
+    <div><dt>Existing bookings</dt><dd id="bookings">10:00–11:00</dd></div>
+  </dl>
+  <form id="check-form" novalidate>
+    <div class="row">
+      <label for="start">Start time <span class="hint">HH:MM, after 09:00</span>
+        <input id="start" type="text" inputmode="numeric" value="11:30" autocomplete="off"></label>
+      <label for="duration">Duration <span class="hint">1 to 120 minutes</span>
+        <input id="duration" type="number" value="60" step="1"></label>
+    </div>
+    <label class="switch" for="blocked"><input id="blocked" type="checkbox"> Room blocked</label>
+    <button type="submit">Check availability</button>
+  </form>
+  <section id="result" class="result" role="status" aria-live="polite" hidden>
+    <h2><span id="result-title"></span><code id="result-code"></code></h2>
+    <p id="result-message"></p>
+  </section>
+  <p class="foot">Rules: start after now, 1–120 minutes, ends by 24:00, room not blocked, no overlap (touching is allowed).</p>
+</main>
+<script>(() => {
+  // src/booking.ts
+  var MAX_BOOKING_MINUTES = 120;
+  var MINUTES_PER_DAY = 1440;
+  function getBookingViolations({
+    start: start2,
+    end,
+    now,
+    blocked: blocked2,
+    bookings
+  }) {
+    const violations = [];
+    if (start2 < 0 || end > MINUTES_PER_DAY || start2 >= end) {
+      violations.push({ rule: "invalidInterval" });
+    }
+    if (start2 <= now) {
+      violations.push({ rule: "startNotAfterNow" });
+    }
+    if (end - start2 > MAX_BOOKING_MINUTES) {
+      violations.push({ rule: "tooLong" });
+    }
+    if (blocked2) {
+      violations.push({ rule: "blocked" });
+    }
+    const conflict = bookings.find((booking) => start2 < booking.end && booking.start < end);
+    if (conflict) {
+      violations.push({ rule: "overlap", booking: conflict });
+    }
+    return violations;
+  }
+
+  // src/contract.ts
+  var ROOM = Object.freeze({
+    id: "A-101",
+    now: 540,
+    // 09:00
+    bookings: Object.freeze([Object.freeze({ start: 600, end: 660 })])
+    // 10:00–11:00
+  });
+  function label(minutes) {
+    return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  }
+  function toMinutes(text) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(text.trim());
+    if (!m) return null;
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    return h > 23 || min > 59 ? null : h * 60 + min;
+  }
+  function validateRequest(req, now) {
+    const start2 = toMinutes(req.startTime);
+    const d = req.duration.trim();
+    const duration2 = /^-?\d+$/.test(d) ? Number(d) : null;
+    const fail = (reasonCode, message) => ({ ok: false, result: { available: false, reasonCode, message } });
+    if (start2 === null || duration2 === null) return fail("INVALID_INPUT", "Enter the start time as HH:MM and the duration as whole minutes.");
+    if (start2 <= now) return fail("PAST_START", `Start time must be after the current time (${label(now)}).`);
+    if (duration2 <= 0 || duration2 > MAX_BOOKING_MINUTES) return fail("INVALID_DURATION", `Duration must be between 1 and ${MAX_BOOKING_MINUTES} minutes.`);
+    return { ok: true, start: start2, end: start2 + duration2 };
+  }
+  function checkRequest(req, room = ROOM) {
+    const valid = validateRequest(req, room.now);
+    if (!valid.ok) return valid.result;
+    const [first] = getBookingViolations({ start: valid.start, end: valid.end, now: room.now, blocked: req.blocked, bookings: room.bookings });
+    if (!first) return { available: true, reasonCode: "OK", message: `Available: the room is free from ${label(valid.start)} to ${label(valid.end)}.` };
+    switch (first.rule) {
+      case "invalidInterval":
+        return { available: false, reasonCode: "ENDS_AFTER_MIDNIGHT", message: `The booking must end by ${label(MINUTES_PER_DAY)}.` };
+      case "blocked":
+        return { available: false, reasonCode: "ROOM_BLOCKED", message: "The room is blocked and cannot be booked." };
+      case "overlap":
+        return { available: false, reasonCode: "OVERLAP", message: `Overlaps the existing booking ${label(first.booking.start)}\u2013${label(first.booking.end)}.` };
+      default:
+        return { available: false, reasonCode: "INVALID_INPUT", message: "Request rejected by the booking rules." };
+    }
+  }
+
+  // src/ui.ts
+  var $ = (id) => document.getElementById(id);
+  var form = $("check-form");
+  var start = $("start");
+  var duration = $("duration");
+  var blocked = $("blocked");
+  var result = $("result");
+  var bookingsOut = $("bookings");
+  function renderBookings() {
+    bookingsOut.textContent = ROOM.bookings.map((b) => `${label(b.start)}\u2013${label(b.end)}`).join(", ");
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const r = checkRequest({ startTime: start.value, duration: duration.value, blocked: blocked.checked });
+    result.hidden = false;
+    result.dataset.state = r.available ? "ok" : "bad";
+    $("result-title").textContent = r.available ? "Available" : "Unavailable";
+    $("result-code").textContent = r.reasonCode;
+    $("result-message").textContent = r.message;
+    renderBookings();
+  });
+  form.addEventListener("input", () => {
+    result.hidden = true;
+  });
+  renderBookings();
+})();
+</script>

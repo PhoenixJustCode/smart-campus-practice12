@@ -1,0 +1,10 @@
+test | start | duration | blocked | expected | observed | result
+T1 | 11:30 | 60 | off | Available [OK] | Available [OK] Available: the room is free from 11:30 to 12:30. | PASS
+T2 | 10:30 | 60 | off | Unavailable [OVERLAP] | Unavailable [OVERLAP] Overlaps the existing booking 10:00–11:00. | PASS
+T3 | 11:30 | 60 | on | Unavailable [ROOM_BLOCKED] | Unavailable [ROOM_BLOCKED] The room is blocked and cannot be booked. | PASS
+T4 | 11:30 | 0 | off | Unavailable [INVALID_DURATION] | Unavailable [INVALID_DURATION] Duration must be between 1 and 120 minutes. | PASS
+T5 | 11:30 | 121 | off | Unavailable [INVALID_DURATION] | Unavailable [INVALID_DURATION] Duration must be between 1 and 120 minutes. | PASS
+T6 | 08:00 | 60 | off | Unavailable [PAST_START] | Unavailable [PAST_START] Start time must be after the current time (09:00). | PASS
+T7 | 11:00 | 60 | off | Available [OK] | Available [OK] Available: the room is free from 11:00 to 12:00. | PASS
+T8 | after T1–T7 | | | bookings unchanged (10:00–11:00) | before "10:00–11:00", after "10:00–11:00" | PASS
+Narrow screen 375 px: horizontal overflow = false
